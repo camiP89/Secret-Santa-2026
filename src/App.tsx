@@ -1,8 +1,12 @@
+import Header from "./components/Header";
+import Home from "./pages/Home";
+
 function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center">
-      <h1 className="text-4xl font-bold">Secret Santa 2026</h1>
-    </main>
+    <>
+      <Header title="Secret Santa 2026" />
+      <Home />
+    </>
   );
 }
 

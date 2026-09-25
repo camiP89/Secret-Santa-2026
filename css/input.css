@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@theme {
+  --color-christmas-red: #92060e;
+  --color-cream: #e4d6cf;
+  --color-pine: #2c5d2c;
+  --color-gold: #d29d3f;
+  --color-deep-red: #5a0707;
+
+  --font-fredoka: "Fredoka", sans-serif;
+  --font-nunito: "Nunito", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply font-nunito;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-fredoka;
+  }
+}

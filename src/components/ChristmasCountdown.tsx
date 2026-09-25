@@ -45,22 +45,22 @@ function ChristmasCountdown() {
       <h2 className="mb-6 text-3xl font-bold">Christmas Countdown</h2>
 
       <div className="flex flex-wrap justify-center gap-4">
-        <div className="rounded-xl bg-red-900 p-5 text-white">
+        <div className="rounded-xl bg-deep-red p-5 text-white ring-2 ring-gold shadow-[0_0_10px_rgba(210,157,63,1),0_0_25px_rgba(210,157,63,0.8),0_0_45px_rgba(210,157,63,0.55)]">
           <div className="text-4xl font-bold">{timeLeft.days}</div>
           <div>Days</div>
         </div>
 
-        <div className="rounded-xl bg-red-900 p-5 text-white">
+        <div className="rounded-xl bg-deep-red p-5 text-white ring-2 ring-gold shadow-[0_0_10px_rgba(210,157,63,1),0_0_25px_rgba(210,157,63,0.8),0_0_45px_rgba(210,157,63,0.55)]">
           <div className="text-4xl font-bold">{timeLeft.hours}</div>
           <div>Hours</div>
         </div>
 
-        <div className="rounded-xl bg-red-900 p-5 text-white">
+        <div className="rounded-xl bg-deep-red p-5 text-white ring-2 ring-gold shadow-[0_0_10px_rgba(210,157,63,1),0_0_25px_rgba(210,157,63,0.8),0_0_45px_rgba(210,157,63,0.55)]">
           <div className="text-4xl font-bold">{timeLeft.minutes}</div>
           <div>Minutes</div>
         </div>
 
-        <div className="rounded-xl bg-red-900 p-5 text-white">
+        <div className="rounded-xl bg-deep-red p-5 text-white ring-2 ring-gold shadow-[0_0_10px_rgba(210,157,63,1),0_0_25px_rgba(210,157,63,0.8),0_0_45px_rgba(210,157,63,0.55)]">
           <div className="text-4xl font-bold">{timeLeft.seconds}</div>
           <div>Seconds</div>
         </div>

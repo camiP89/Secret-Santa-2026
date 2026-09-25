@@ -45,10 +45,10 @@ function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-green-50 px-6 py-10 text-center">
-      <h2 className="text-4xl font-bold">Welcome to our Christmas Hub</h2>
+    <main className="min-h-screen bg-cream px-6 py-10 text-center">
+      <h2 className="text-5xl font-medium">Welcome to our Christmas Hub</h2>
 
-      <p className="mt-4 text-lg">
+      <p className="mt-4 text-lg font-mono">
         Christmas fun, gift ideas and Secret Santa all in one place.
       </p>
 

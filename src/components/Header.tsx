@@ -32,6 +32,17 @@ function Header() {
           >
             Secret Santa
           </NavLink>
+
+          <NavLink
+            to="/polls"
+            className={({ isActive }) =>
+              isActive
+                ? "font-semibold text-christmas-red underline decoration-gold decoration-2 underline-offset-6"
+                : "text-deep-red transition hover:text-pine"
+            }
+          >
+            Polls
+          </NavLink>
         </nav>
       </div>
     </header>

@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import SecretSanta from "./pages/SecretSanta";
 import Footer from "./components/Footer";
 import About from "./pages/About";
+import Polls from "./pages/Polls";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/secret-santa" element={<SecretSanta />} />
         <Route path="/About" element={<About />} />
+        <Route path="/polls" element={<Polls />} />
       </Routes>
       <Footer></Footer>
     </>

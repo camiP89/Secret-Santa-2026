@@ -5,19 +5,24 @@ import SecretSanta from "./pages/SecretSanta";
 import Footer from "./components/Footer";
 import About from "./pages/About";
 import Polls from "./pages/Polls";
+import ChristmasIdeas from "./pages/ChristmasIdeas";
+import ChristmasJokes from "./pages/ChristmasJokes";
 
 function App() {
   return (
     <>
-      <Header title="Secret Santa 2026" />
+      <Header />
 
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/secret-santa" element={<SecretSanta />} />
-        <Route path="/About" element={<About />} />
+        <Route path="/about" element={<About />} />
         <Route path="/polls" element={<Polls />} />
+        <Route path="/christmas-ideas" element={<ChristmasIdeas />} />
+        <Route path="/christmas-jokes" element={<ChristmasJokes />} />
       </Routes>
-      <Footer></Footer>
+
+      <Footer />
     </>
   );
 }

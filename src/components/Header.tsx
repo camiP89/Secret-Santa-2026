@@ -63,6 +63,10 @@ function Header() {
           <NavLink to="/about" className={desktopLinkClass}>
             About
           </NavLink>
+
+          <NavLink to="/login" className={desktopLinkClass}>
+            Login
+          </NavLink>
         </nav>
 
         {/* MOBILE BURGER BUTTON */}
@@ -145,6 +149,14 @@ function Header() {
               className={mobileLinkClass}
             >
               🎄 About
+            </NavLink>
+
+            <NavLink
+              to="/login"
+              onClick={closeMenu}
+              className={mobileLinkClass}
+            >
+              👤 Login
             </NavLink>
           </div>
         </nav>

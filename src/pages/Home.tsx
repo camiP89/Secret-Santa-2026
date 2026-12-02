@@ -45,17 +45,22 @@ function Home() {
               </p>
             </Link>
 
-            <div className="rounded-2xl bg-white p-8 shadow-lg">
+            <Link
+              to="/christmas-jokes"
+              className="rounded-2xl bg-white p-8 shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+            >
               <div className="text-5xl">😂</div>
 
-              <h3 className="mt-4 text-2xl font-bold">Christmas Jokes</h3>
+              <h3 className="mt-4 text-2xl font-bold text-red-900">
+                Christmas Jokes
+              </h3>
 
-              <p className="mt-3">
+              <p className="mt-3 text-gray-700">
                 A collection of terrible Christmas jokes for the family.
               </p>
 
-              <p className="mt-4 font-bold text-red-900">Coming next!</p>
-            </div>
+              <p className="mt-4 font-bold text-green-800">Tell me a joke →</p>
+            </Link>
           </div>
         </section>
       </section>

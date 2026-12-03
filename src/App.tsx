@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import GuestRoute from "./components/GuestRoute";
+import SecretSantaRoute from "./components/SecretSantaRoute";
 
 import Home from "./pages/Home";
 import SecretSanta from "./pages/SecretSanta";
@@ -35,6 +36,7 @@ function App() {
         />
 
         {/* PROTECTED PAGES */}
+
         <Route
           path="/"
           element={
@@ -44,11 +46,14 @@ function App() {
           }
         />
 
+        {/* ADULT-ONLY SECRET SANTA */}
         <Route
           path="/secret-santa"
           element={
             <ProtectedRoute>
-              <SecretSanta />
+              <SecretSantaRoute>
+                <SecretSanta />
+              </SecretSantaRoute>
             </ProtectedRoute>
           }
         />

@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { supabase } from "../lib/supabaseClient";
 
 type Joke = {
   id: string;
   question: string;
   answer: string;
   custom?: boolean;
+  created_by?: string;
+  created_at?: string;
 };
-
-const STORAGE_KEY = "christmas-jokes-2026";
 
 const originalJokes: Joke[] = [
   {
@@ -139,25 +141,18 @@ const originalJokes: Joke[] = [
 ];
 
 function ChristmasJokes() {
-  const [customJokes, setCustomJokes] = useState<Joke[]>(() => {
-    const savedJokes = localStorage.getItem(STORAGE_KEY);
-
-    if (!savedJokes) {
-      return [];
-    }
-
-    try {
-      return JSON.parse(savedJokes) as Joke[];
-    } catch {
-      return [];
-    }
-  });
-
+  const [customJokes, setCustomJokes] = useState<Joke[]>([]);
   const [currentJoke, setCurrentJoke] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
 
   const [newQuestion, setNewQuestion] = useState("");
   const [newAnswer, setNewAnswer] = useState("");
+
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const jokes = [...originalJokes, ...customJokes];
 
@@ -165,11 +160,50 @@ function ChristmasJokes() {
 
   const progress = Math.round(((currentJoke + 1) / jokes.length) * 100);
 
-  function saveCustomJokes(updatedJokes: Joke[]) {
-    setCustomJokes(updatedJokes);
+  useEffect(() => {
+    async function loadCustomJokes() {
+      setIsLoading(true);
+      setError("");
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedJokes));
-  }
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        setError("We could not find your account. Please log in again.");
+
+        setIsLoading(false);
+        return;
+      }
+
+      setCurrentUserId(user.id);
+
+      const { data, error: jokesError } = await supabase
+        .from("christmas_jokes")
+        .select("id, question, answer, created_by, created_at")
+        .order("created_at", { ascending: true });
+
+      if (jokesError) {
+        console.error("Error loading Christmas jokes:", jokesError.message);
+
+        setError("We couldn't load the family Christmas jokes.");
+
+        setIsLoading(false);
+        return;
+      }
+
+      const loadedJokes: Joke[] = (data ?? []).map((savedJoke) => ({
+        ...savedJoke,
+        custom: true,
+      }));
+
+      setCustomJokes(loadedJokes);
+      setIsLoading(false);
+    }
+
+    void loadCustomJokes();
+  }, []);
 
   function nextJoke() {
     setCurrentJoke((previousJoke) =>
@@ -198,7 +232,7 @@ function ChristmasJokes() {
     setShowAnswer(false);
   }
 
-  function addJoke() {
+  async function addJoke() {
     if (newQuestion.trim() === "") {
       window.alert("Please enter the joke.");
       return;
@@ -209,31 +243,74 @@ function ChristmasJokes() {
       return;
     }
 
+    if (!currentUserId) {
+      setError("We could not find your account. Please log in again.");
+      return;
+    }
+
+    setIsSaving(true);
+    setError("");
+
+    const { data, error: insertError } = await supabase
+      .from("christmas_jokes")
+      .insert({
+        question: newQuestion.trim(),
+        answer: newAnswer.trim(),
+        created_by: currentUserId,
+      })
+      .select("id, question, answer, created_by, created_at")
+      .single();
+
+    if (insertError) {
+      console.error("Error adding Christmas joke:", insertError.message);
+
+      setError("We couldn't save your joke. Please try again.");
+
+      setIsSaving(false);
+      return;
+    }
+
     const newJoke: Joke = {
-      id: `custom-${Date.now()}`,
-      question: newQuestion.trim(),
-      answer: newAnswer.trim(),
+      ...data,
       custom: true,
     };
 
-    saveCustomJokes([...customJokes, newJoke]);
+    setCustomJokes((previousJokes) => [...previousJokes, newJoke]);
 
     setNewQuestion("");
     setNewAnswer("");
+    setIsSaving(false);
   }
 
-  function deleteCustomJoke(id: string) {
+  async function deleteCustomJoke(customJoke: Joke) {
+    if (!currentUserId || customJoke.created_by !== currentUserId) {
+      return;
+    }
+
     const confirmed = window.confirm("Delete this joke?");
 
     if (!confirmed) {
       return;
     }
 
-    const updatedJokes = customJokes.filter(
-      (customJoke) => customJoke.id !== id,
-    );
+    setError("");
 
-    saveCustomJokes(updatedJokes);
+    const { error: deleteError } = await supabase
+      .from("christmas_jokes")
+      .delete()
+      .eq("id", customJoke.id);
+
+    if (deleteError) {
+      console.error("Error deleting Christmas joke:", deleteError.message);
+
+      setError("We couldn't delete that joke. Please try again.");
+
+      return;
+    }
+
+    setCustomJokes((previousJokes) =>
+      previousJokes.filter((savedJoke) => savedJoke.id !== customJoke.id),
+    );
 
     setCurrentJoke(0);
     setShowAnswer(false);
@@ -278,7 +355,7 @@ function ChristmasJokes() {
               style={{
                 width: `${progress}%`,
               }}
-            ></div>
+            />
           </div>
 
           <div className="mt-10 text-center">
@@ -357,8 +434,8 @@ function ChristmasJokes() {
             </h2>
 
             <p className="mx-auto mt-2 max-w-xl text-gray-600">
-              Think you can do better? Add your own Christmas joke to the
-              collection.
+              Think you can do better? Add your own Christmas joke and everyone
+              in the family will be able to see it.
             </p>
           </div>
 
@@ -402,18 +479,35 @@ function ChristmasJokes() {
             />
           </div>
 
+          {error && (
+            <div className="mt-6 rounded-2xl bg-red-50 p-4 text-center font-semibold text-red-800">
+              {error}
+            </div>
+          )}
+
           <button
             type="button"
             onClick={addJoke}
-            className="mt-7 w-full rounded-2xl bg-gradient-to-r from-green-900 to-green-700 px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+            disabled={isSaving}
+            className="mt-7 w-full rounded-2xl bg-gradient-to-r from-green-900 to-green-700 px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
           >
-            😂 Add Joke
+            {isSaving ? "Saving joke..." : "😂 Add Joke"}
           </button>
         </section>
 
         {/* FAMILY JOKES */}
 
-        {customJokes.length > 0 && (
+        {isLoading && (
+          <section className="mx-auto mt-14 max-w-4xl text-center">
+            <div className="text-5xl">🎄</div>
+
+            <p className="mt-4 font-semibold text-green-900">
+              Loading family jokes...
+            </p>
+          </section>
+        )}
+
+        {!isLoading && customJokes.length > 0 && (
           <section className="mx-auto mt-14 max-w-4xl">
             <div className="text-center">
               <p className="text-sm font-bold uppercase tracking-[0.25em] text-red-800">
@@ -429,41 +523,46 @@ function ChristmasJokes() {
             </div>
 
             <div className="mt-8 flex flex-col gap-5">
-              {customJokes.map((customJoke) => (
-                <article
-                  key={customJoke.id}
-                  className="rounded-3xl bg-white p-6 shadow-lg"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-bold uppercase tracking-wider text-green-800">
-                        😂 Christmas Joke
-                      </p>
+              {customJokes.map((customJoke) => {
+                const canDelete = customJoke.created_by === currentUserId;
 
-                      <h3 className="mt-2 text-xl font-bold text-gray-900">
-                        {customJoke.question}
-                      </h3>
+                return (
+                  <article
+                    key={customJoke.id}
+                    className="rounded-3xl bg-white p-6 shadow-lg"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-bold uppercase tracking-wider text-green-800">
+                          😂 Christmas Joke
+                        </p>
 
-                      <p className="mt-4 text-lg text-gray-600">
-                        {customJoke.answer}
-                      </p>
+                        <h3 className="mt-2 text-xl font-bold text-gray-900">
+                          {customJoke.question}
+                        </h3>
+
+                        <p className="mt-4 text-lg text-gray-600">
+                          {customJoke.answer}
+                        </p>
+                      </div>
+
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => void deleteCustomJoke(customJoke)}
+                          aria-label="Delete joke"
+                          className="rounded-full p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-800"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => deleteCustomJoke(customJoke.id)}
-                      aria-label="Delete joke"
-                      className="rounded-full p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-800"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
-
       </div>
     </main>
   );

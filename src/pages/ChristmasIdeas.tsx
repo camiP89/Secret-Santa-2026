@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { supabase } from "../lib/supabaseClient";
 
 type IdeaCategory =
   "activity" | "film" | "food" | "tradition" | "craft" | "other";
@@ -6,14 +8,14 @@ type IdeaCategory =
 type FilterCategory = "all" | IdeaCategory;
 
 type ChristmasIdea = {
-  id: number;
+  id: string;
   title: string;
   category: IdeaCategory;
-  link: string;
-  notes: string;
+  link: string | null;
+  notes: string | null;
+  created_by: string;
+  created_at: string;
 };
-
-const STORAGE_KEY = "christmas-ideas-2026";
 
 const categories: {
   value: IdeaCategory;
@@ -54,65 +56,135 @@ const categories: {
 
 function ChristmasIdeas() {
   const [title, setTitle] = useState("");
-
   const [category, setCategory] = useState<IdeaCategory>("activity");
-
   const [link, setLink] = useState("");
-
   const [notes, setNotes] = useState("");
 
   const [filter, setFilter] = useState<FilterCategory>("all");
 
-  const [ideas, setIdeas] = useState<ChristmasIdea[]>(() => {
-    const savedIdeas = localStorage.getItem(STORAGE_KEY);
+  const [ideas, setIdeas] = useState<ChristmasIdea[]>([]);
 
-    if (!savedIdeas) {
-      return [];
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadPage() {
+      setIsLoading(true);
+      setError("");
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        setError("We could not find your account. Please log in again.");
+
+        setIsLoading(false);
+        return;
+      }
+
+      setCurrentUserId(user.id);
+
+      const { data, error: ideasError } = await supabase
+        .from("christmas_ideas")
+        .select("id, title, category, link, notes, created_by, created_at")
+        .order("created_at", { ascending: false });
+
+      if (ideasError) {
+        console.error("Error loading Christmas ideas:", ideasError.message);
+
+        setError("We couldn't load the Christmas ideas. Please try again.");
+
+        setIsLoading(false);
+        return;
+      }
+
+      setIdeas((data ?? []) as ChristmasIdea[]);
+      setIsLoading(false);
     }
 
-    try {
-      return JSON.parse(savedIdeas) as ChristmasIdea[];
-    } catch {
-      return [];
-    }
-  });
+    void loadPage();
+  }, []);
 
-  function saveIdeas(updatedIdeas: ChristmasIdea[]) {
-    setIdeas(updatedIdeas);
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedIdeas));
-  }
-
-  function addIdea() {
+  async function addIdea() {
     if (title.trim() === "") {
       window.alert("Please enter a Christmas idea.");
       return;
     }
 
-    const newIdea: ChristmasIdea = {
-      id: Date.now(),
-      title: title.trim(),
-      category,
-      link: link.trim(),
-      notes: notes.trim(),
-    };
+    if (!currentUserId) {
+      setError("We could not find your account. Please log in again.");
+      return;
+    }
 
-    saveIdeas([newIdea, ...ideas]);
+    setIsSaving(true);
+    setError("");
+
+    const { data, error: insertError } = await supabase
+      .from("christmas_ideas")
+      .insert({
+        title: title.trim(),
+        category,
+        link: link.trim() || null,
+        notes: notes.trim() || null,
+        created_by: currentUserId,
+      })
+      .select("id, title, category, link, notes, created_by, created_at")
+      .single();
+
+    if (insertError) {
+      console.error("Error adding Christmas idea:", insertError.message);
+
+      setError("We couldn't save your Christmas idea. Please try again.");
+
+      setIsSaving(false);
+      return;
+    }
+
+    setIdeas((previousIdeas) => [data as ChristmasIdea, ...previousIdeas]);
 
     setTitle("");
     setCategory("activity");
     setLink("");
     setNotes("");
+
+    setIsSaving(false);
   }
 
-  function deleteIdea(id: number) {
+  async function deleteIdea(idea: ChristmasIdea) {
+    if (idea.created_by !== currentUserId) {
+      return;
+    }
+
     const confirmed = window.confirm("Remove this Christmas idea?");
 
     if (!confirmed) {
       return;
     }
 
-    saveIdeas(ideas.filter((idea) => idea.id !== id));
+    setError("");
+
+    const { error: deleteError } = await supabase
+      .from("christmas_ideas")
+      .delete()
+      .eq("id", idea.id);
+
+    if (deleteError) {
+      console.error("Error deleting Christmas idea:", deleteError.message);
+
+      setError("We couldn't remove that Christmas idea. Please try again.");
+
+      return;
+    }
+
+    setIdeas((previousIdeas) =>
+      previousIdeas.filter((savedIdea) => savedIdea.id !== idea.id),
+    );
   }
 
   function formatLink(url: string) {
@@ -166,7 +238,7 @@ function ChristmasIdeas() {
             </h2>
 
             <p className="mx-auto mt-2 max-w-xl text-gray-600">
-              Save ideas whenever inspiration strikes.
+              Add something here and the whole family will be able to see it.
             </p>
           </div>
 
@@ -266,14 +338,23 @@ function ChristmasIdeas() {
             />
           </div>
 
+          {/* ERROR */}
+
+          {error && (
+            <div className="mt-6 rounded-2xl bg-red-50 p-4 text-center font-semibold text-red-800">
+              {error}
+            </div>
+          )}
+
           {/* SAVE */}
 
           <button
             type="button"
             onClick={addIdea}
-            className="mt-8 w-full rounded-2xl bg-gradient-to-r from-red-900 to-red-700 px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+            disabled={isSaving}
+            className="mt-8 w-full rounded-2xl bg-gradient-to-r from-red-900 to-red-700 px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
           >
-            ✨ Add to Christmas Ideas
+            {isSaving ? "Saving idea..." : "✨ Add to Christmas Ideas"}
           </button>
         </section>
 
@@ -289,18 +370,32 @@ function ChristmasIdeas() {
               Christmas Idea Board
             </h2>
 
-            <p className="mt-2 text-gray-600">
-              {ideas.length === 0
-                ? "No ideas saved yet."
-                : `${ideas.length} ${
-                    ideas.length === 1 ? "idea" : "ideas"
-                  } to try`}
-            </p>
+            {!isLoading && (
+              <p className="mt-2 text-gray-600">
+                {ideas.length === 0
+                  ? "No ideas saved yet."
+                  : `${ideas.length} ${
+                      ideas.length === 1 ? "idea" : "ideas"
+                    } to try`}
+              </p>
+            )}
           </div>
+
+          {/* LOADING */}
+
+          {isLoading && (
+            <div className="mt-10 text-center">
+              <div className="text-5xl">🎄</div>
+
+              <p className="mt-4 font-semibold text-green-900">
+                Loading Christmas ideas...
+              </p>
+            </div>
+          )}
 
           {/* FILTERS */}
 
-          {ideas.length > 0 && (
+          {!isLoading && ideas.length > 0 && (
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
@@ -333,7 +428,7 @@ function ChristmasIdeas() {
 
           {/* EMPTY BOARD */}
 
-          {ideas.length === 0 && (
+          {!isLoading && ideas.length === 0 && (
             <div className="mx-auto mt-10 max-w-2xl rounded-3xl border-2 border-dashed border-green-200 bg-white/60 p-10 text-center">
               <div className="text-6xl">💡</div>
 
@@ -350,10 +445,12 @@ function ChristmasIdeas() {
 
           {/* IDEA CARDS */}
 
-          {filteredIdeas.length > 0 && (
+          {!isLoading && filteredIdeas.length > 0 && (
             <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-2">
               {filteredIdeas.map((idea) => {
                 const categoryInfo = getCategoryInfo(idea.category);
+
+                const canDelete = idea.created_by === currentUserId;
 
                 return (
                   <article
@@ -378,14 +475,16 @@ function ChristmasIdeas() {
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => deleteIdea(idea.id)}
-                          aria-label={`Delete ${idea.title}`}
-                          className="rounded-full p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-800"
-                        >
-                          ✕
-                        </button>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => void deleteIdea(idea)}
+                            aria-label={`Delete ${idea.title}`}
+                            className="rounded-full p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-800"
+                          >
+                            ✕
+                          </button>
+                        )}
                       </div>
 
                       {idea.notes && (
@@ -412,7 +511,7 @@ function ChristmasIdeas() {
             </div>
           )}
 
-          {ideas.length > 0 && filteredIdeas.length === 0 && (
+          {!isLoading && ideas.length > 0 && filteredIdeas.length === 0 && (
             <div className="mx-auto mt-10 max-w-xl rounded-2xl bg-white p-8 text-center shadow-sm">
               <div className="text-4xl">🎄</div>
 

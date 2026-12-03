@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabaseClient";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setError("");
@@ -17,11 +20,21 @@ function Login() {
       return;
     }
 
-    // We will replace this with Supabase login next.
-    console.log("Login attempt:", {
-      email,
+    setIsLoading(true);
+
+    const { error: loginError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
       password,
     });
+
+    if (loginError) {
+      setError("Email or password is incorrect.");
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(false);
+    navigate("/");
   }
 
   return (
@@ -106,9 +119,10 @@ function Login() {
               {/* SIGN IN */}
               <button
                 type="submit"
-                className="mt-7 w-full rounded-2xl bg-gradient-to-r from-red-900 to-red-700 px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+                disabled={isLoading}
+                className="mt-7 w-full rounded-2xl bg-gradient-to-r from-red-900 to-red-700 px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
               >
-                🎅 Sign In
+                {isLoading ? "Signing in..." : "🎅 Sign In"}
               </button>
             </form>
 

@@ -103,49 +103,92 @@ function About() {
 
         {/* HOW IT WORKS */}
 
-        <section className="mx-auto mt-14 max-w-5xl text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.25em] text-green-800">
-            Made for us
-          </p>
+        {/* SIMPLE GUIDE */}
 
-          <h2 className="mt-2 text-3xl font-bold">
-            Christmas made a little easier
-          </h2>
+        <section className="mx-auto mt-14 max-w-5xl">
+          <div className="text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.25em] text-red-800">
+              Need help?
+            </p>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <div className="rounded-3xl bg-white p-7 shadow-md">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-900 text-2xl text-white">
-                1
-              </div>
+            <h2 className="mt-2 text-3xl font-bold text-gray-900">
+              How to use the Christmas Hub
+            </h2>
 
-              <h3 className="mt-5 text-xl font-bold">Join in</h3>
+            <p className="mx-auto mt-3 max-w-2xl text-gray-600">
+              Everything is designed to be simple. Log in with your own account
+              and choose what you would like to do.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="rounded-3xl bg-white p-6 shadow-md">
+              <div className="text-4xl">🔐</div>
+
+              <h3 className="mt-3 text-xl font-bold">1. Log in</h3>
 
               <p className="mt-2 text-gray-600">
-                Everyone can use the site from their phone, tablet or computer.
+                Enter your own email address and password. On a phone, use the
+                ☰ menu at the top to move around the site.
               </p>
             </div>
 
-            <div className="rounded-3xl bg-white p-7 shadow-md">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-800 text-2xl text-white">
-                2
-              </div>
+            <div className="rounded-3xl bg-white p-6 shadow-md">
+              <div className="text-4xl">🎁</div>
 
-              <h3 className="mt-5 text-xl font-bold">Have fun</h3>
+              <h3 className="mt-3 text-xl font-bold">2. Secret Santa</h3>
 
               <p className="mt-2 text-gray-600">
-                Take part in Secret Santa, polls and our Christmas activities.
+                Adults taking part in Secret Santa can press “Reveal my person”
+                to see who they are buying for. Your result is private to your
+                account.
               </p>
             </div>
 
-            <div className="rounded-3xl bg-white p-7 shadow-md">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500 text-2xl text-white">
-                3
-              </div>
+            <div className="rounded-3xl bg-white p-6 shadow-md">
+              <div className="text-4xl">🗳️</div>
 
-              <h3 className="mt-5 text-xl font-bold">Enjoy Christmas</h3>
+              <h3 className="mt-3 text-xl font-bold">3. Vote in polls</h3>
 
               <p className="mt-2 text-gray-600">
-                Keep the organising simple and concentrate on the fun part.
+                Choose your name and then choose your answer. Parents may also
+                see the names of younger children they are allowed to vote for.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-white p-6 shadow-md">
+              <div className="text-4xl">🎄</div>
+
+              <h3 className="mt-3 text-xl font-bold">
+                4. Share Christmas ideas
+              </h3>
+
+              <p className="mt-2 text-gray-600">
+                Add Christmas activities, films, food, traditions, crafts and
+                other ideas for everyone to see.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-white p-6 shadow-md">
+              <div className="text-4xl">😂</div>
+
+              <h3 className="mt-3 text-xl font-bold">
+                5. Add a Christmas joke
+              </h3>
+
+              <p className="mt-2 text-gray-600">
+                Read the family jokes or add your own. Everyone will be able to
+                see jokes that have been added.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-white p-6 shadow-md">
+              <div className="text-4xl">🚪</div>
+
+              <h3 className="mt-3 text-xl font-bold">6. Log out</h3>
+
+              <p className="mt-2 text-gray-600">
+                When you are finished, open the menu and press Logout.
               </p>
             </div>
           </div>

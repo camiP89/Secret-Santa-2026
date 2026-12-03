@@ -1,7 +1,41 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ChristmasCountdown from "../components/ChristmasCountdown";
+import { supabase } from "../lib/supabaseClient";
 
 function Home() {
+  const [canAccessSecretSanta, setCanAccessSecretSanta] = useState(false);
+
+  useEffect(() => {
+    async function loadSecretSantaPermission() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        setCanAccessSecretSanta(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("family_members")
+        .select("can_access_secret_santa")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Could not load Secret Santa permission:", error);
+
+        setCanAccessSecretSanta(false);
+        return;
+      }
+
+      setCanAccessSecretSanta(data?.can_access_secret_santa === true);
+    }
+
+    void loadSecretSantaPermission();
+  }, []);
+
   return (
     <main className="min-h-screen bg-cream px-6 py-10 text-center">
       <section className="mx-auto max-w-5xl">
@@ -19,18 +53,20 @@ function Home() {
           <h2 className="mb-8 text-3xl font-bold">Christmas Fun</h2>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Link
-              to="/secret-santa"
-              className="rounded-2xl bg-red-900 p-8 text-white shadow-lg transition hover:-translate-y-1"
-            >
-              <div className="text-5xl">🎁</div>
+            {canAccessSecretSanta && (
+              <Link
+                to="/secret-santa"
+                className="rounded-2xl bg-red-900 p-8 text-white shadow-lg transition hover:-translate-y-1"
+              >
+                <div className="text-5xl">🎁</div>
 
-              <h3 className="mt-4 text-2xl font-bold">Secret Santa</h3>
+                <h3 className="mt-4 text-2xl font-bold">Secret Santa</h3>
 
-              <p className="mt-3">
-                Find out who you are buying a Christmas present for.
-              </p>
-            </Link>
+                <p className="mt-3">
+                  Find out who you are buying a Christmas present for.
+                </p>
+              </Link>
+            )}
 
             <Link
               to="/polls"

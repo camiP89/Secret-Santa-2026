@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { Link } from "react-router-dom";
 
 type FamilyMember = {
   id: string;
@@ -284,6 +285,15 @@ function SecretSanta() {
             </p>
           </div>
         </section>
+
+        <div className="mt-8 text-center">
+          <Link
+            to="/secret-santa/gift-ideas"
+            className="inline-block rounded-full bg-green-900 px-7 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-green-800"
+          >
+            🎁 Add or view gift ideas
+          </Link>
+        </div>
 
         {member?.can_manage_secret_santa && (
           <section className="mx-auto mt-10 max-w-2xl rounded-3xl border border-amber-200 bg-amber-50 p-6 text-center shadow-md">

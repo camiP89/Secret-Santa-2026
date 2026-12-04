@@ -8,6 +8,7 @@ import SecretSantaRoute from "./components/SecretSantaRoute";
 
 import Home from "./pages/Home";
 import SecretSanta from "./pages/SecretSanta";
+import SecretSantaGiftIdeas from "./pages/SecretSantaGiftIdeas";
 import About from "./pages/About";
 import Polls from "./pages/Polls";
 import ChristmasIdeas from "./pages/ChristmasIdeas";
@@ -35,8 +36,7 @@ function App() {
           }
         />
 
-        {/* PROTECTED PAGES */}
-
+        {/* HOME */}
         <Route
           path="/"
           element={
@@ -58,6 +58,19 @@ function App() {
           }
         />
 
+        {/* ADULT-ONLY SECRET SANTA GIFT IDEAS */}
+        <Route
+          path="/secret-santa/gift-ideas"
+          element={
+            <ProtectedRoute>
+              <SecretSantaRoute>
+                <SecretSantaGiftIdeas />
+              </SecretSantaRoute>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* POLLS */}
         <Route
           path="/polls"
           element={
@@ -67,6 +80,7 @@ function App() {
           }
         />
 
+        {/* CHRISTMAS IDEAS */}
         <Route
           path="/christmas-ideas"
           element={
@@ -76,6 +90,7 @@ function App() {
           }
         />
 
+        {/* CHRISTMAS JOKES */}
         <Route
           path="/christmas-jokes"
           element={
@@ -85,6 +100,7 @@ function App() {
           }
         />
 
+        {/* ABOUT */}
         <Route
           path="/about"
           element={
@@ -94,6 +110,7 @@ function App() {
           }
         />
 
+        {/* CHANGE PASSWORD */}
         <Route
           path="/change-password"
           element={

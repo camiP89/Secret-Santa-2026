@@ -36,6 +36,8 @@ function SecretSantaGiftIdeas() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const [editingIdeaId, setEditingIdeaId] = useState<string | null>(null);
+
   const loadIdeas = useCallback(async () => {
     const { data, error: ideasError } = await supabase
       .from("secret_santa_gift_ideas")
@@ -106,7 +108,30 @@ function SecretSantaGiftIdeas() {
     void loadPage();
   }, [loadPage]);
 
-  async function handleAddIdea() {
+  function startEditing(giftIdea: GiftIdea) {
+    if (giftIdea.created_by_user_id !== userId) {
+      return;
+    }
+
+    setEditingIdeaId(giftIdea.id);
+    setIdea(giftIdea.idea);
+    setLink(giftIdea.link ?? "");
+    setError("");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
+
+  function cancelEditing() {
+    setEditingIdeaId(null);
+    setIdea("");
+    setLink("");
+    setError("");
+  }
+
+  async function handleSaveIdea() {
     if (!member || !userId || isSaving) {
       return;
     }
@@ -123,17 +148,34 @@ function SecretSantaGiftIdeas() {
       setIsSaving(true);
       setError("");
 
-      const { error: insertError } = await supabase
-        .from("secret_santa_gift_ideas")
-        .insert({
-          idea: cleanedIdea,
-          link: cleanedLink || null,
-          created_by_user_id: userId,
-          created_by_member_id: member.id,
-        });
+      if (editingIdeaId) {
+        const { error: updateError } = await supabase
+          .from("secret_santa_gift_ideas")
+          .update({
+            idea: cleanedIdea,
+            link: cleanedLink || null,
+          })
+          .eq("id", editingIdeaId)
+          .eq("created_by_user_id", userId);
 
-      if (insertError) {
-        throw insertError;
+        if (updateError) {
+          throw updateError;
+        }
+
+        setEditingIdeaId(null);
+      } else {
+        const { error: insertError } = await supabase
+          .from("secret_santa_gift_ideas")
+          .insert({
+            idea: cleanedIdea,
+            link: cleanedLink || null,
+            created_by_user_id: userId,
+            created_by_member_id: member.id,
+          });
+
+        if (insertError) {
+          throw insertError;
+        }
       }
 
       setIdea("");
@@ -146,7 +188,9 @@ function SecretSantaGiftIdeas() {
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Could not add your gift idea.",
+          : editingIdeaId
+            ? "Could not update your gift idea."
+            : "Could not add your gift idea.",
       );
     } finally {
       setIsSaving(false);
@@ -154,6 +198,10 @@ function SecretSantaGiftIdeas() {
   }
 
   async function handleDelete(id: string) {
+    if (!userId) {
+      return;
+    }
+
     const confirmed = window.confirm(
       "Are you sure you want to delete this gift idea?",
     );
@@ -163,13 +211,20 @@ function SecretSantaGiftIdeas() {
     }
 
     try {
+      setError("");
+
       const { error: deleteError } = await supabase
         .from("secret_santa_gift_ideas")
         .delete()
-        .eq("id", id);
+        .eq("id", id)
+        .eq("created_by_user_id", userId);
 
       if (deleteError) {
         throw deleteError;
+      }
+
+      if (editingIdeaId === id) {
+        cancelEditing();
       }
 
       await loadIdeas();
@@ -237,8 +292,16 @@ function SecretSantaGiftIdeas() {
 
         <section className="mx-auto -mt-5 max-w-3xl rounded-3xl bg-white p-6 shadow-xl sm:p-8">
           <p className="text-center text-sm font-bold uppercase tracking-[0.2em] text-red-800">
-            Add an idea for {member?.display_name}
+            {editingIdeaId
+              ? `Edit gift idea for ${member?.display_name}`
+              : `Add an idea for ${member?.display_name}`}
           </p>
+
+          {editingIdeaId && (
+            <div className="mt-4 rounded-2xl bg-amber-50 p-3 text-center text-sm font-semibold text-amber-900">
+              ✏️ You are editing one of your gift ideas
+            </div>
+          )}
 
           <label className="mt-6 block font-bold text-gray-800">
             Gift idea
@@ -264,14 +327,31 @@ function SecretSantaGiftIdeas() {
             className="mt-2 w-full rounded-2xl border-2 border-gray-200 px-4 py-3 outline-none focus:border-red-800"
           />
 
-          <button
-            type="button"
-            onClick={() => void handleAddIdea()}
-            disabled={isSaving}
-            className="mt-6 w-full rounded-2xl bg-red-900 px-6 py-4 font-bold text-white shadow-lg transition hover:bg-red-800 disabled:opacity-50"
-          >
-            {isSaving ? "Adding..." : "🎄 Add my gift idea"}
-          </button>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => void handleSaveIdea()}
+              disabled={isSaving}
+              className="flex-1 rounded-2xl bg-red-900 px-6 py-4 font-bold text-white shadow-lg transition hover:bg-red-800 disabled:opacity-50"
+            >
+              {isSaving
+                ? "Saving..."
+                : editingIdeaId
+                  ? "💾 Save changes"
+                  : "🎄 Add my gift idea"}
+            </button>
+
+            {editingIdeaId && (
+              <button
+                type="button"
+                onClick={cancelEditing}
+                disabled={isSaving}
+                className="rounded-2xl border-2 border-gray-300 bg-white px-6 py-4 font-bold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </section>
 
         <section className="mt-14">
@@ -293,46 +373,60 @@ function SecretSantaGiftIdeas() {
             </div>
           ) : (
             <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              {ideas.map((giftIdea) => (
-                <article
-                  key={giftIdea.id}
-                  className="relative rounded-3xl bg-white p-6 shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-black uppercase tracking-[0.18em] text-red-800">
-                        🎁 {getName(giftIdea)}
-                      </p>
+              {ideas.map((giftIdea) => {
+                const canManage = giftIdea.created_by_user_id === userId;
 
-                      <h3 className="mt-3 text-xl font-bold text-gray-900">
-                        {giftIdea.idea}
-                      </h3>
+                return (
+                  <article
+                    key={giftIdea.id}
+                    className="relative rounded-3xl bg-white p-6 shadow-md"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-black uppercase tracking-[0.18em] text-red-800">
+                          🎁 {getName(giftIdea)}
+                        </p>
+
+                        <h3 className="mt-3 text-xl font-bold text-gray-900">
+                          {giftIdea.idea}
+                        </h3>
+                      </div>
+
+                      {canManage && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEditing(giftIdea)}
+                            className="rounded-full bg-green-50 px-3 py-2 text-sm font-bold text-green-800 transition hover:bg-green-100"
+                          >
+                            ✏️ Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleDelete(giftIdea.id)}
+                            className="rounded-full p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-700"
+                            aria-label={`Delete ${giftIdea.idea}`}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      )}
                     </div>
 
-                    {giftIdea.created_by_user_id === userId && (
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(giftIdea.id)}
-                        className="text-gray-400 transition hover:text-red-700"
-                        aria-label="Delete gift idea"
+                    {giftIdea.link && (
+                      <a
+                        href={getLinkUrl(giftIdea.link)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-5 inline-block font-bold text-green-800 hover:underline"
                       >
-                        ✕
-                      </button>
+                        View gift link →
+                      </a>
                     )}
-                  </div>
-
-                  {giftIdea.link && (
-                    <a
-                      href={getLinkUrl(giftIdea.link)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-5 inline-block font-bold text-green-800 hover:underline"
-                    >
-                      View gift link →
-                    </a>
-                  )}
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>

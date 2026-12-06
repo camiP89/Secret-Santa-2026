@@ -138,6 +138,10 @@ function Header() {
             Polls
           </NavLink>
 
+          <NavLink to="/polls/archive" className={desktopLinkClass}>
+            Polls Archive
+          </NavLink>
+
           <NavLink to="/christmas-ideas" className={desktopLinkClass}>
             Christmas Ideas
           </NavLink>
@@ -236,6 +240,14 @@ function Header() {
               className={mobileLinkClass}
             >
               🗳️ Polls
+            </NavLink>
+
+            <NavLink
+              to="/polls/archive"
+              onClick={closeMenu}
+              className={mobileLinkClass}
+            >
+              🗄️ Polls Archive
             </NavLink>
 
             <NavLink

@@ -15,6 +15,7 @@ import ChristmasIdeas from "./pages/ChristmasIdeas";
 import ChristmasJokes from "./pages/ChristmasJokes";
 import Login from "./pages/Login";
 import ChangePassword from "./pages/ChangePassword";
+import PollArchive from "./pages/PollArchive";
 
 function App() {
   const location = useLocation();
@@ -76,6 +77,15 @@ function App() {
           element={
             <ProtectedRoute>
               <Polls />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/polls/archive"
+          element={
+            <ProtectedRoute>
+              <PollArchive />
             </ProtectedRoute>
           }
         />

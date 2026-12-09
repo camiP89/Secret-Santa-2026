@@ -109,6 +109,16 @@ function Login() {
                 </div>
               </div>
 
+              {/* FORGOT PASSWORD */}
+              <div className="mt-3 text-right">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-semibold text-red-900 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+
               {/* ERROR */}
               {error && (
                 <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">

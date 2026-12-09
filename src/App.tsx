@@ -16,15 +16,20 @@ import ChristmasJokes from "./pages/ChristmasJokes";
 import Login from "./pages/Login";
 import ChangePassword from "./pages/ChangePassword";
 import PollArchive from "./pages/PollArchive";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   const location = useLocation();
 
-  const isLoginPage = location.pathname === "/login";
+  // Hide header and footer on authentication pages
+  const isAuthPage = ["/login", "/forgot-password", "/reset-password"].includes(
+    location.pathname,
+  );
 
   return (
     <>
-      {!isLoginPage && <Header />}
+      {!isAuthPage && <Header />}
 
       <Routes>
         {/* LOGIN */}
@@ -36,6 +41,12 @@ function App() {
             </GuestRoute>
           }
         />
+
+        {/* FORGOT PASSWORD - PUBLIC */}
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        {/* RESET PASSWORD - RECOVERY */}
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* HOME */}
         <Route
@@ -131,7 +142,7 @@ function App() {
         />
       </Routes>
 
-      {!isLoginPage && <Footer />}
+      {!isAuthPage && <Footer />}
     </>
   );
 }
